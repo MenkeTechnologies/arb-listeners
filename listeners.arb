@@ -1,0 +1,22 @@
+# listeners — live listening-TCP-socket dashboard.
+# Self-sources by re-running lsof every 5s; needs nothing piped in.
+# Run with sudo to see sockets owned by other users.
+
+! { lsof -iTCP -sTCP:LISTEN -P -n } every 5s
+
+# Main table: one row per listening socket.
+# lsof columns: 1 COMMAND  2 PID  3 USER  5 TYPE  9 NAME(addr:port)
+table .socks -cols "COMMAND,PID,USER,TYPE,ADDRESS"
+source .socks { in; reject /^COMMAND/; fields 1 2 3 5 9 }
+
+# Listeners grouped by process command (busiest first).
+bars .bycmd -top 15
+source .bycmd { in; reject /^COMMAND/; field 1; tally }
+
+# Total count of open listening file descriptors.
+text .total
+source .total { in; reject /^COMMAND/; count }
+
+grid .total -row 0 -col 0 -span 2
+grid .socks -row 1 -col 0
+grid .bycmd -row 1 -col 1

@@ -1,0 +1,5 @@
+[package]
+name = "listeners"
+version = "0.1.0"
+license = "MIT"
+description = "Live dashboard of listening TCP sockets, refreshed every 5s via lsof."
